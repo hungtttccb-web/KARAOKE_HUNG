@@ -1,0 +1,57 @@
+KARAOKE PTAGE - ỨNG DỤNG ANDROID (điều khiển từ điện thoại)
+==========================================================
+
+Ứng dụng này là "tay điều khiển": máy tính vẫn chạy phần mềm Karaoke PTAGE như cũ,
+điện thoại cài app này để chọn bài, xếp hàng chờ, chỉnh tông... qua cùng Wi-Fi.
+
+Chức năng của app:
+- Lần đầu mở: tự dò tìm máy tính đang chạy Karaoke trong mạng Wi-Fi, bấm là vào.
+- Hoặc nhập địa chỉ (ví dụ 192.168.1.5:3000). App nhớ địa chỉ cho các lần sau.
+- Mất kết nối: tự quay về màn hình kết nối, có nút tìm lại.
+- Nút Quay lại của điện thoại: Tải lại / Đổi máy chủ / Thoát.
+- Giữ màn hình luôn sáng, xoay ngang tự hiện giao diện như trên máy tính.
+- Báo "Sắp đến lượt bạn hát" bằng chuông + rung, kể cả khi tắt màn hình (bản 1.1).
+- Nút "Gửi ảnh" lên màn hình: chọn ảnh trong máy hoặc chụp ảnh mới (bản 1.2).
+- Mọi chức năng khác (tìm bài, lời chúc, thả tim, chủ phòng...) lấy trực tiếp từ phần mềm
+  trên máy tính, nên cập nhật phần mềm máy tính là điện thoại có ngay, không cần cài lại app.
+
+CẬP NHẬT APP: tải mã nguồn mới lên đúng kho GitHub cũ (ghi đè các tệp) -> tab Actions
+-> đợi dấu tích xanh -> tải APK mới -> cài đè lên app cũ (không mất địa chỉ máy tính đã lưu).
+
+----------------------------------------------------------
+CÁCH 1 (KHUYÊN DÙNG): TẠO APK MIỄN PHÍ BẰNG GITHUB - KHÔNG CẦN CÀI GÌ
+----------------------------------------------------------
+1. Vào https://github.com, tạo tài khoản (miễn phí) nếu chưa có.
+2. Bấm dấu "+" góc trên phải -> "New repository"
+   - Repository name: karaoke-android
+   - Chọn Private (hoặc Public đều được) -> "Create repository".
+3. Trên trang vừa tạo, bấm liên kết "uploading an existing file".
+4. Giải nén file KaraokePTAGE_Android.zip trên máy tính, mở thư mục
+   KaraokePTAGE_Android, chọn TẤT CẢ file và thư mục bên trong
+   (kể cả thư mục .github) rồi kéo thả vào trang GitHub.
+   -> Bấm "Commit changes".
+   LƯU Ý: Windows có thể ẩn thư mục ".github". Bật: File Explorer -> View
+   -> Show -> Hidden items. Nếu thiếu thư mục này GitHub sẽ không tự tạo APK.
+5. Bấm tab "Actions" -> chọn "Tao file APK" -> đợi khoảng 3-5 phút đến khi có
+   dấu tích xanh (nếu chưa chạy: bấm "Run workflow").
+6. Bấm vào lần chạy có dấu tích xanh -> kéo xuống mục "Artifacts" -> tải
+   "KaraokePTAGE-APK" (file .zip) -> giải nén ra KaraokePTAGE.apk.
+7. Gửi KaraokePTAGE.apk sang điện thoại (Zalo, cáp USB, Google Drive...),
+   mở file -> cho phép "Cài đặt ứng dụng không rõ nguồn gốc" -> Cài đặt.
+
+----------------------------------------------------------
+CÁCH 2: DÙNG ANDROID STUDIO (nếu máy đã cài)
+----------------------------------------------------------
+File -> Open -> chọn thư mục KaraokePTAGE_Android -> đợi tải thư viện ->
+Build -> Build App Bundle(s)/APK(s) -> Build APK(s).
+File tạo ra: app\build\outputs\apk\debug\app-debug.apk
+
+----------------------------------------------------------
+KHI DÙNG
+----------------------------------------------------------
+- Trên máy tính mở phần mềm Karaoke PTAGE trước (bản mới nhất).
+- Điện thoại bắt cùng Wi-Fi với máy tính -> mở app -> "Tìm máy tính trong mạng".
+- Không tìm thấy: trên máy tính bấm "Mở tường lửa" trong cửa sổ khởi động,
+  hoặc nhập địa chỉ hiển thị trên màn hình máy tính.
+- Google Play Protect có thể cảnh báo vì app không từ CH Play: chọn
+  "Vẫn cài đặt". App chỉ kết nối tới máy tính trong mạng nhà bạn.

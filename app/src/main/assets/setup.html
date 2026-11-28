@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Kết nối máy tính</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; font-family: system-ui, Roboto, sans-serif; color: #eef;
+         background: radial-gradient(circle at 20% 0%, #3a1360 0%, #0b0b1a 55%); padding: 22px 18px 40px; }
+  .logo { text-align: center; margin: 6px 0 18px; }
+  .logo h1 { margin: 8px 0 2px; font-size: 24px; letter-spacing: .5px;
+             background: linear-gradient(90deg,#e040fb,#00e5ff); -webkit-background-clip: text; color: transparent; }
+  .logo p { margin: 0; color: #a9a6c9; font-size: 13px; }
+  .card { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px;
+          padding: 16px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 10px; font-size: 15px; color: #fff; }
+  .hint { color: #b9b6d8; font-size: 13px; line-height: 1.5; margin: 0 0 10px; }
+  button { width: 100%; border: 0; border-radius: 12px; padding: 14px; font-size: 16px; font-weight: 700; color: #fff; }
+  .primary { background: linear-gradient(90deg,#c026d3,#7c3aed); }
+  .secondary { background: #0e7490; margin-top: 8px; }
+  button:disabled { opacity: .55; }
+  input { width: 100%; padding: 13px 12px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2);
+          background: rgba(0,0,0,.35); color: #fff; font-size: 17px; margin-bottom: 8px; }
+  .bar { height: 6px; background: rgba(255,255,255,.1); border-radius: 4px; overflow: hidden; margin: 10px 0 4px; display: none; }
+  .bar > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#e040fb,#00e5ff); transition: width .2s; }
+  .found { display: block; width: 100%; text-align: left; margin-top: 8px; background: rgba(34,197,94,.18);
+           border: 1px solid rgba(34,197,94,.55); color: #d1fae5; font-weight: 600; }
+  .msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .err { color: #fca5a5; } .ok { color: #86efac; }
+  .banner { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.5); color: #fecaca;
+            border-radius: 12px; padding: 10px 12px; font-size: 13px; margin-bottom: 14px; display: none; }
+  ol { margin: 0; padding-left: 18px; color: #b9b6d8; font-size: 13px; line-height: 1.6; }
+</style>
+</head>
+<body>
+  <div class="logo">
+    <svg width="64" height="64" viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#1A1033"/><path fill="#E040FB" d="M54,22a14,14 0,0 1,14 14v14a14,14 0,0 1,-28 0v-14a14,14 0,0 1,14 -14z"/><path fill="#00E5FF" d="M34,48h4a16,16 0,0 0,32 0h4a20,20 0,0 1,-18 19.9v10.1h10v4h-24v-4h10v-10.1a20,20 0,0 1,-18 -19.9z"/></svg>
+    <h1>KARAOKE PTAGE</h1>
+    <p>Điều khiển karaoke từ điện thoại</p>
+  </div>
+
+  <div class="banner" id="offline">Không kết nối được máy tính. Hãy kiểm tra phần mềm Karaoke trên máy tính đã mở chưa và điện thoại có cùng Wi-Fi với máy tính không.</div>
+
+  <div class="card">
+    <h2>① Tự tìm máy tính</h2>
+    <p class="hint">Điện thoại và máy tính phải dùng <b>cùng một mạng Wi-Fi</b>. Phần mềm Karaoke trên máy tính phải đang chạy.</p>
+    <button class="primary" id="scanBtn">🔍 Tìm máy tính trong mạng</button>
+    <div class="bar" id="bar"><i id="barFill"></i></div>
+    <div class="msg" id="scanMsg"></div>
+    <div id="foundList"></div>
+  </div>
+
+  <div class="card">
+    <h2>② Hoặc nhập địa chỉ</h2>
+    <p class="hint">Xem địa chỉ trên màn hình máy tính (ví dụ <b>192.168.1.5:3000</b>).</p>
+    <input id="addr" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="192.168.1.5:3000">
+    <button class="secondary" id="connectBtn">Kết nối</button>
+    <div class="msg" id="testMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Mẹo</h2>
+    <ol>
+      <li>Nếu không tìm thấy: trên máy tính bấm nút <b>“Mở tường lửa”</b> trong cửa sổ khởi động phần mềm.</li>
+      <li>Muốn đổi máy tính khác: bấm nút <b>Quay lại</b> của điện thoại → <b>Đổi máy chủ</b>.</li>
+    </ol>
+  </div>
+
+<script>
+  var app = window.KaraokeApp;
+  var $ = function (id) { return document.getElementById(id); };
+  if (/err=offline/.test(location.search)) $('offline').style.display = 'block';
+  var saved = app ? app.getSavedServer() : '';
+  if (saved) $('addr').value = saved.replace(/^https?:\/\//, '');
+
+  function label(u) { return u.replace(/^https?:\/\//, ''); }
+  function addFound(u) {
+    var b = document.createElement('button');
+    b.className = 'found';
+    b.textContent = '💻 ' + label(u) + '  — Bấm để kết nối';
+    b.onclick = function () { app.connect(u); };
+    $('foundList').appendChild(b);
+  }
+
+  window.onScanFound = function (u) { addFound(u); };
+  window.onScanProgress = function (d, t) { $('barFill').style.width = Math.round(d * 100 / t) + '%'; };
+  window.onScanDone = function (list, err) {
+    $('scanBtn').disabled = false;
+    $('scanBtn').textContent = '🔍 Tìm lại';
+    $('bar').style.display = 'none';
+    var m = $('scanMsg');
+    if (err === 'no_network') { m.className = 'msg err'; m.textContent = 'Điện thoại chưa kết nối Wi-Fi.'; return; }
+    if (list.length === 0) { m.className = 'msg err'; m.textContent = 'Không tìm thấy máy tính. Hãy nhập địa chỉ ở mục ②.'; return; }
+    m.className = 'msg ok';
+    if (list.length === 1) { m.textContent = 'Đã tìm thấy, đang kết nối…'; setTimeout(function () { app.connect(list[0]); }, 600); }
+    else m.textContent = 'Tìm thấy ' + list.length + ' máy tính, chọn một máy:';
+  };
+  window.onTestResult = function (base, ok) {
+    var m = $('testMsg');
+    $('connectBtn').disabled = false;
+    if (ok) { m.className = 'msg ok'; m.textContent = 'Kết nối thành công!'; app.connect(base); }
+    else { m.className = 'msg err'; m.textContent = 'Không vào được ' + label(base) + '. Kiểm tra lại địa chỉ và Wi-Fi.'; }
+  };
+
+  $('scanBtn').onclick = function () {
+    if (!app) return;
+    $('foundList').innerHTML = '';
+    $('scanMsg').className = 'msg'; $('scanMsg').textContent = 'Đang tìm… (khoảng 10–20 giây)';
+    $('bar').style.display = 'block'; $('barFill').style.width = '0';
+    this.disabled = true;
+    app.scanNetwork(3000);
+  };
+  $('connectBtn').onclick = function () {
+    var v = $('addr').value.trim();
+    if (!v) { $('testMsg').className = 'msg err'; $('testMsg').textContent = 'Hãy nhập địa chỉ.'; return; }
+    $('testMsg').className = 'msg'; $('testMsg').textContent = 'Đang kiểm tra…';
+    this.disabled = true;
+    app.testServer(v);
+  };
+  $('addr').onkeydown = function (e) { if (e.key === 'Enter') $('connectBtn').click(); };
+
+  // Lần đầu mở: tự động tìm luôn
+  if (app && !saved) $('scanBtn').click();
+</script>
+</body>
+</html>
